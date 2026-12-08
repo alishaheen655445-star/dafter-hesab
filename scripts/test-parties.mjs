@@ -3,6 +3,9 @@
 //  Needs the server running: npm run dev  (or: node server/server.js)
 //  Run with: node scripts/test-parties.mjs
 // -----------------------------------------------------------------------------
+import 'dotenv/config';
+import jwt from 'jsonwebtoken';
+
 const BASE = 'http://localhost:3100/api';
 
 let token = '';
@@ -31,6 +34,7 @@ async function main() {
     body: { phone: '+9647701234567', password: 'test123' },
   });
   token = login.json.data?.token || '';
+  const userId = login.json.data?.user?.id;
   check('login', !!token);
 
   // 1) Create a party with Arabic name + phone
@@ -115,7 +119,31 @@ async function main() {
   check('parties without token (401)', noAuth.status === 401, `status=${noAuth.status}`);
   token = prev;
 
-  // 11) Soft delete → gone from the list
+  // 11) A correctly signed token for a missing user must fail before any FK write.
+  //     This is the stale-session case left behind when schema.sql reloads users.
+  const staleToken = jwt.sign(
+    { sub: -1, phone: '+9640000000000', name: 'Deleted user' },
+    process.env.JWT_SECRET,
+    { expiresIn: '1m' }
+  );
+  const stalePrev = token; token = staleToken;
+  const stale = await call('/parties', { method: 'POST', body: { name: 'Stale session' } });
+  check('stale token rejected before party insert (401)', stale.status === 401, `status=${stale.status}`);
+  token = stalePrev;
+
+  // 12) IDs restart after a schema reload: a token for the same numeric id but
+  //     another phone must not authenticate as the newly created account.
+  const wrongAccountToken = jwt.sign(
+    { sub: userId, phone: '+9640000000000', name: 'Different account' },
+    process.env.JWT_SECRET,
+    { expiresIn: '1m' }
+  );
+  const accountPrev = token; token = wrongAccountToken;
+  const wrongAccount = await call('/parties');
+  check('token is bound to its account (401)', wrongAccount.status === 401, `status=${wrongAccount.status}`);
+  token = accountPrev;
+
+  // 13) Soft delete → gone from the list
   const del = await call(`/parties/${id}`, { method: 'DELETE' });
   const after = await call('/parties');
   check('delete party (soft)', del.json.success === true && !(after.json.data?.parties || []).some((p) => p.id === id));

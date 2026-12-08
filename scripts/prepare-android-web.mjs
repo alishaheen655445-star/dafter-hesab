@@ -8,13 +8,32 @@
 //
 //  Run before every `npx cap sync` (npm run cap:sync does both).
 // -----------------------------------------------------------------------------
-import { cpSync, rmSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { cpSync, rmSync, mkdirSync, readdirSync, statSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'client');
 const DEST = join(ROOT, 'android-web');
+const MANIFEST = join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+
+// Capacitor regenerates a plain manifest on `cap add android`. The LAN API uses
+// HTTP and the forms must resize above the keyboard, so restore those two flags
+// whenever the native project exists. This keeps a fresh clone reproducible.
+function patchAndroidManifest() {
+  if (!existsSync(MANIFEST)) return;
+  const before = readFileSync(MANIFEST, 'utf8');
+  const setAttribute = (tag, name, value) => {
+    if (new RegExp(`android:${name}="[^"]*"`).test(tag)) {
+      return tag.replace(new RegExp(`android:${name}="[^"]*"`), `android:${name}="${value}"`);
+    }
+    return tag.replace(/\s*>$/, `\n        android:${name}="${value}">`);
+  };
+  const after = before
+    .replace(/<application\b[^>]*>/, (tag) => setAttribute(tag, 'usesCleartextTraffic', 'true'))
+    .replace(/<activity\b[^>]*>/, (tag) => setAttribute(tag, 'windowSoftInputMode', 'adjustResize'));
+  if (after !== before) writeFileSync(MANIFEST, after);
+}
 
 // Anything we do not want in the packaged app. Directory names are matched at the
 // top level of client/; patterns are matched against the file name.
@@ -30,6 +49,7 @@ function filter(relPath) {
 rmSync(DEST, { recursive: true, force: true });
 mkdirSync(DEST, { recursive: true });
 cpSync(SRC, DEST, { recursive: true, filter: (src) => filter(src.slice(SRC.length + 1)) });
+patchAndroidManifest();
 
 let files = 0;
 let bytes = 0;

@@ -117,17 +117,17 @@ Start the server first (`npm run dev`), then run any of:
 |-----------------------|---------------------------------------------------|--------|
 | `npm run test:jalali` | Jalali ↔ Gregorian conversion                     | 13/13  |
 | `npm run test:config` | the DB pool: URL deploy keeps its options          | 10/10  |
-| `npm run test:parties`| parties + notes + bank info                       | 17/17  |
+| `npm run test:parties`| parties + notes + bank info                       | 19/19  |
 | `npm run test:txns`   | transactions + running balance + filters          | 26/26  |
 | `npm run test:phase4` | checks + loans/installments + reminders           | 67/67  |
 | `npm run test:phase5` | uploads + reports + backup export/import/online   | 80/80  |
 | `npm run test:i18n`   | ar/fa dictionary parity + key + Jalali previews    | 27/27  |
 | `npm run test:phase6` | settings API + server replies in ar/fa             | 36/36  |
 | `npm run test:phase7` | the Android wrap: config, manifest, bundle, CORS   | 67/67  |
-| `npm run test:phase8` | the redesign: tokens, sprite, shell, fields, art    | 136/136 |
+| `npm run test:phase8` | the redesign: tokens, sprite, shell, fields, art    | 149/149 |
 | `npm run test:phase9` | lock + automatic backup + settle + calculator + support | 141/141 |
 
-`npm test` runs the whole chain: **620 assertions**, all green.
+`npm test` runs the whole chain: **635 assertions**, all green.
 
 Each suite cleans up after itself — including the fixture party the transactions
 suite needs — and measures counters as deltas, so it can be re-run against an
@@ -263,7 +263,7 @@ the bar swallowing the click. Measured per screen in the browser (party, setting
 home, loans, report, checks, reminders, backup, support), every last button now clears
 the bar, and a sheet's own submit keeps 18px above the physical edge.
 
-Covered by `npm run test:phase8` (136 assertions) and checked in the browser on
+Covered by `npm run test:phase8` (149 assertions) and checked in the browser on
 every screen in both languages: no console errors, no unmounted icon slots, no
 untranslated keys.
 
@@ -335,7 +335,7 @@ deletes had left open.
 under the phone number (`.phead .nt`, clamped to two lines), not only inside the edit
 sheet it was written in.
 
-Covered by `npm run test:phase9` (135 assertions) and walked through in the browser:
+Covered by `npm run test:phase9` (141 assertions) and walked through in the browser:
 set a PIN → get bounced → unlock on the pad → remove it again, settle a live party,
 run the calculator in both directions, and read the support page in both languages.
 

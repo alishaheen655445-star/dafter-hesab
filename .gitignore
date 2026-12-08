@@ -9,6 +9,9 @@ node_modules/
 # --- logs ---
 *.log
 npm-debug.log*
+scripts/.audit-out.txt
+scripts/.dev.txt
+scripts/.test-output.txt
 
 # --- OS ---
 .DS_Store
@@ -17,6 +20,9 @@ Thumbs.db
 # --- user uploads (never committed) ---
 client/uploads/*
 !client/uploads/.gitkeep
+
+# --- server-side backups (whole ledger, never committed) ---
+storage/backups/
 
 # --- Capacitor native shells (regenerated on demand) ---
 android/

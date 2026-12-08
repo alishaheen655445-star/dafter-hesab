@@ -227,7 +227,7 @@ async function main() {
 
 function report() {
   console.log(`\nphase7: ${pass}/${pass + fail} assertions`);
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 }
 
-main().catch((err) => { console.error('phase7 crashed:', err); process.exit(1); });
+main().catch((err) => { console.error('phase7 crashed:', err); process.exitCode = 1; });

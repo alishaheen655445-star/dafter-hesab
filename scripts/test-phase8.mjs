@@ -180,11 +180,12 @@ for (const rule of ['.seg.tabs {', '.scard .srow {', '.panel {', '.tiles button 
 }
 // A renamed id is a `null` at runtime and a screen that dies on the first tap —
 // and nothing else would notice. Every id a screen's own script looks up has to
-// be in that screen's markup.
+// be in that screen's markup or in a template the same script renders.
 for (const f of ['checks', 'party', 'loans', 'home', 'settings']) {
   const html = read(`client/${f}.html`);
   const js = read(`client/js/${f}.js`);
   const have = new Set((html.match(/id="([^"]+)"/g) || []).map((s) => s.slice(4, -1)));
+  for (const m of js.matchAll(/id="([^"]+)"/g)) have.add(m[1]);
   const want = [...new Set((js.match(/getElementById\('([^']+)'\)/g) || [])
     .map((s) => s.match(/'([^']+)'/)[1]))];
   const missing = want.filter((i) => !have.has(i));
