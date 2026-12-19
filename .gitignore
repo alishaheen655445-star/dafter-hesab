@@ -25,7 +25,7 @@ client/uploads/*
 storage/backups/
 
 # --- Capacitor native shells (regenerated on demand) ---
-android/
+
 ios/
 
 # android-web/ is the staging copy of client/ that gets packaged (scripts/prepare-android-web.mjs)
@@ -35,3 +35,12 @@ android/local.properties
 # --- build ---
 dist/
 build/
+android/.gradle/
+android/.idea/
+android/.kotlin/
+android/local.properties
+android/**/build/
+*.apk
+*.aab
+*.jks
+*.keystore
